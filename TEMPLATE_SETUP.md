@@ -12,13 +12,13 @@ vp dlx gitpick shnakatani/tanstack-start-template my-app && cd my-app && git ini
 <details>
 <summary>ほかのコマンドで作ったとき (2026-09-27 に確認)</summary>
 
-| コマンド                                                              | 起きること                                                                                                          |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `vp create github:shnakatani/tanstack-start-template`                 | `CLAUDE.md` と `.claude/skills/` の symlink が、degit のキャッシュを指す絶対パスに書き換わって壊れる (degit 3.10.0) |
-| `vp create github:shnakatani/tanstack-start-template -- --mode=git`   | symlink は壊れない。`--mode=git` は degit の docs が非推奨としている                                                |
-| `vp dlx giget gh:shnakatani/tanstack-start-template my-app`           | gitpick と同じ結果                                                                                                  |
-| `gh repo create my-app --template shnakatani/tanstack-start-template` | GitHub にリポジトリが作られる                                                                                       |
-| `git clone` / `gh repo clone`                                         | テンプレートの履歴と `origin` が残る                                                                                |
+| コマンド                                                              | 起きること                                                                                                                                                                                                                                                                |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `vp create github:shnakatani/tanstack-start-template`                 | `.claude/skills/` の symlink が、degit のキャッシュを指す絶対パスに書き換わって壊れる (degit 3.10.0)。既にある `CLAUDE.md` に Vite+ の節を足すかを尋ねられたら Skip を選ぶ。`CLAUDE.md` は `AGENTS.md` を import するだけで、足すと節が重なる (vite-plus 1.7.0。ADR-0003) |
+| `vp create github:shnakatani/tanstack-start-template -- --mode=git`   | symlink は壊れない。`--mode=git` は degit の docs が非推奨としている                                                                                                                                                                                                      |
+| `vp dlx giget gh:shnakatani/tanstack-start-template my-app`           | gitpick と同じ結果                                                                                                                                                                                                                                                        |
+| `gh repo create my-app --template shnakatani/tanstack-start-template` | GitHub にリポジトリが作られる                                                                                                                                                                                                                                             |
+| `git clone` / `gh repo clone`                                         | テンプレートの履歴と `origin` が残る                                                                                                                                                                                                                                      |
 
 </details>
 
