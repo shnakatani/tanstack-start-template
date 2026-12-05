@@ -145,7 +145,7 @@ vp run contrast --theme dark --bg '--popover' --bg '--input/30' --fg '--placehol
 - 比を書いた箇所を触るときは測り直す。[Understanding SC 1.4.3][] と [Understanding SC 1.4.11][] は計算値を丸めるなと地の文に書いており (WCAG 2.2 本体に記述は無い)、`3.70:1` と書いた時点で 3.7049 か 3.6951 かは復元できない
 - 表示は切り捨てなので、2 桁の値が実際の比を上回ることはない。`4.59` と出た値が 4.6 を満たすことはない
 - `--primary` の hue を変えるときは、候補の段を `src/styles.css` の `--primary` と `--primary-foreground` へ置き、`vp run contrast --theme light --bg '--background' --bg '--primary/80' --fg '--primary-foreground'` で測る。4.6 を下回る hue は light を `<hue>-900` にする (ADR-0024「有彩色のアクセントは light と dark で役割を反転させる」)
-- placeholder の帯 (ADR-0025「段の選択」) の端は `vp run contrast` では出せない。`vp run contrast` は置いた値の比だけを返す。端は、段の間を補間した値を `scripts/contrast/lib/contrast.ts` の `measurePair` に渡し、L を掃引して求める。入力値との比は `--bg '--foreground' --fg '--placeholder'` で測る
+- placeholder の帯 (ADR-0025「段の選択」) の端は `vp run contrast` では出せない。`vp run contrast` は置いた値の比だけを返す。端は、`scripts/contrast/lib/contrast.ts` の `parseTokenTable` で読んだ表の `--placeholder` を、段の間を補間した値へ差し替えて `measurePair` で測り、L を掃引して求める。入力値との比は `--bg '--foreground' --fg '--placeholder'` で測る
 - 比を計算できない入力は黙って通さず throw する。silent に通すと、画面に存在しない比が文書へ写る。throw する入力は次のとおり
 
 | 入力                                                                                                                   | 扱い  |
