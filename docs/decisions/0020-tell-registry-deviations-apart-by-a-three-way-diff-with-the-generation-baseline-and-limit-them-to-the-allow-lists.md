@@ -9,7 +9,7 @@
 `src/components/ui/` は shadcn CLI が生成するコードで、`vp dlx shadcn@latest add <name> --overwrite` でいつでも再生成される。
 ローカルで手を入れた箇所は再生成で消えるか、逆に上流の改善を取り込めなくなる。
 
-**生成コードを直接編集すること自体は公式の推奨である。** shadcn はカスタマイズの手段を variant → `className` → **ソース編集** → wrapper の順で挙げている。
+**生成コードを直接編集すること自体を、公式は認めている** (shadcn docs「Introduction」の Open Code)。shadcn skill の Customizing Components は、カスタマイズの手段を built-in の variant → `className` → 新しい variant (ソースを編集して `cva` で足す) → wrapper の順で挙げている。
 したがって統制するのは「してはいけない改変」ではなく、**再生成と上流追随を安全に回すために「何を変えたか」を残すこと**である。
 
 ローカルと最新 registry の 2-way 比較 (`shadcn add <name> --diff`) では、こちらの意図的な乖離と、生成後に上流が変わった差分を区別できない。
@@ -63,9 +63,9 @@ baseline の取得漏れは `scripts/checks/integrity/registry-baseline.test.ts`
 ### 追加と削除の基準
 
 追加は機能上の必要 (silent failure の防止、アーキテクチャ上の理由、アクセシビリティ要件) がある場合に限る。
-公式はソース編集を認めているが、見た目を変える手段は `docs/guides/styling-and-tokens.md`「部品の見た目を変える」の順で選ぶ。
+公式はソース編集を認めている (shadcn docs「Introduction」の Open Code) が、見た目を変える手段は `docs/guides/styling-and-tokens.md`「部品の見た目を変える」の順で選ぶ。
 
-例外は公式の優先順位 3 (新規 variant の追加) に乗る場合で、同じ順で variant の段に当たったときである。
+例外は shadcn skill の Customizing Components が挙げる「新しい variant を足す」に乗る場合で、同じ順で variant の段に当たったときである。
 足すときは、その variant が何を表すかと、既存の variant で表せない理由を許容リストの行に書く。
 
 registry に相当する部品が無く、registry の部品へ当てる見た目を 1 つの用途に組み替える部品も、`ui/` に足してよい。
@@ -97,5 +97,6 @@ registry に相当する部品が無く、registry の部品へ当てる見た�
 
 ## 出典
 
-- shadcn のカスタマイズ方針 (ソース編集を含む優先順位): https://ui.shadcn.com/docs/components-json
+- 部品のコードの最上層を書き換えてよい (shadcn docs「Introduction」の Open Code、shadcn 4.23.0): https://github.com/shadcn-ui/ui/blob/shadcn@4.23.0/apps/v4/content/docs/(root)/index.mdx
+- 部品のカスタマイズの手段を built-in の variant、`className`、新しい variant、wrapper の順で選ぶ (shadcn skill「Customization & Theming」の Customizing Components、shadcn 4.23.0): https://github.com/shadcn-ui/ui/blob/shadcn@4.23.0/skills/shadcn/customization.md
 - `components.lock` の提案: https://github.com/shadcn-ui/ui/discussions/10374
