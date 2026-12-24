@@ -259,12 +259,11 @@ route の pending 表示 (ページ全体を置き換える skeleton と `Pendin
 
 遷移の読み上げは title を、遷移の後の focus は `<h1>` (ページの位置で受けた失敗の画面では、その下の失敗の見出し) を使う (「クライアント遷移を伝える仕組み」)。ページ名は route の `staticData.pageName` に 1 回だけ書き、title と見出しの行をそこから作る。ページの route (自分の component が `RoutePageHeader` で `<h1>` を描く route) を足したら次の 2 つを持たせる。
 
-1. `pageRouteOptions(<ページ名>)` (`src/lib/page-title.ts`) を route の外で const に受け、route の options の先頭に spread する。`staticData.pageName` と、そこから title を組む `head` が 1 組で入る。ページ名は他のページと区別できる名前にする。ページの上に重ねるダイアログの route は、ダイアログの名前で `dialogRouteOptions` を spread する
+1. `pageRouteOptions(<ページ名>)` (`src/lib/page-title.ts`) を route の options の先頭に spread する。`staticData.pageName` と、そこから title を組む `head` が 1 組で入る。ページ名は他のページと区別できる名前にする。ページの上に重ねるダイアログの route は、ダイアログの名前で `dialogRouteOptions` を spread する
 2. ページの component の先頭で `RoutePageHeader` (`src/components/screens/route-page-header.tsx`) を描く。名前は route の `pageName` から取るので渡さず、操作だけを `actions` に渡す。route の `pendingComponent` を書くなら、その中でも描く。読み込んだデータで名前が決まる route は、`RoutePageHeader` の代わりに `PageHeader` に名前を渡す (この節の `PageHeader` の項目)
 
 - title を文字列で直接書かない。not found の判定を通らず、not found の画面でもそのページの名前が title になる
 - `pageRouteOptions` を使わずに `staticData` を手で書かない。書いて `head` を省くと親の route の title になり、同じ親の下のページと遷移の読み上げで区別できない
-- `...pageRouteOptions(<ページ名>)` のように呼び出しを options の中で直接 spread しない。`tanstack-router/create-route-property-order` が Identifier でない spread で throw し、lint ごと止まる (TanStack/router#8673)
 - ページの route の `pageName` を省かない。省くと `RoutePageHeader` が throw し、ページはエラーの画面になる
 - ページの位置で読み込みの失敗と描画中の例外を受けるなら、route の `errorComponent` に `PageRouteError` を置く。ページ名の `<h1>` の行が残り、失敗の見出しは `<h2>` になる (`docs/guides/data-loading.md`「読み込みの失敗を受ける部品を置く」)
 - 名前の付いたページの route の子に、ダイアログでない名前の付いたページの route を置かない。親のページの `<h1>` の下の `<Outlet />` に子のページの `<h1>` が描かれ、表示中は `<h1>` が 2 つ並ぶ

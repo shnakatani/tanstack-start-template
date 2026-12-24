@@ -14,10 +14,9 @@ import { NOTE_DIALOG_RETURN_TO, NOTE_EDIT_DIALOG_TITLE } from "./-lib/notes-page
 
 // pageName はダイアログの名前で、title のページ名になる。routeDialog はダイアログの route の印で、閉じる遷移で
 // ダイアログの退場を見せる (ADR-0035、ADR-0041)
-const pageOptions = dialogRouteOptions(NOTE_EDIT_DIALOG_TITLE);
 
 export const Route = createFileRoute("/notes/$noteId/edit")({
-  ...pageOptions,
+  ...dialogRouteOptions(NOTE_EDIT_DIALOG_TITLE),
   // URL の noteId は数値の id。id の形でない値は loader が見つからないものとして扱う
   params: {
     parse: ({ noteId }) => ({ noteId: Number(noteId) }),

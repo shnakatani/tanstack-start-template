@@ -48,9 +48,6 @@ function pageHead(ctx: PageTitleContext): PageHead {
  * ページの route の options に spread する `staticData` と `head`。名前を書く場所を `staticData.pageName` の
  * 1 か所にし、title をそこから組む `head` を同じ値で返す (ADR-0035)。`head` を書き忘れると親の route の title になり、
  * 同じ親の下のページと遷移の読み上げで区別できない。router は `head` の既定を持たないので、2 つを 1 組で返す。
- * route のファイルでは呼び出しを options の外で const に受け、その const を spread する。`...pageRouteOptions(x)` と
- * 書くと、`tanstack-router/create-route-property-order` が Identifier でない spread で throw し、lint ごと止まる
- * (TanStack/router#8673)
  */
 export function pageRouteOptions(pageName: string): {
   staticData: { pageName: string };
@@ -62,7 +59,7 @@ export function pageRouteOptions(pageName: string): {
 /**
  * ページの上に重ねるダイアログの route の options に spread する `staticData` と `head`。`pageName` は title の
  * ページ名になり、`routeDialog` はダイアログの route の印になる (ADR-0035、ADR-0041「閉じる遷移の見せ方」)。
- * `head` を 1 組で返す理由と、const に受けて spread する理由は `pageRouteOptions` と同じ
+ * `head` を 1 組で返す理由は `pageRouteOptions` と同じ
  */
 export function dialogRouteOptions(pageName: string): {
   staticData: { pageName: string; routeDialog: true };
