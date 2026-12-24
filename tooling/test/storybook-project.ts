@@ -41,15 +41,8 @@ export async function storybookProject({
           },
         },
       ],
-      optimizeDeps: {
-        // 静的な走査で見つからない依存だけを書く (story と preview annotation は Storybook が entries に積む。
-        // storybookjs/storybook#33875)。axe-core は addon-a11y が動的 import で読む
-        // (docs/guides/testing/configuration.md「project に `optimizeDeps` を書く理由」)
-        include: ["axe-core"],
-        // ブラウザテストの project (browser-project.ts) と違い、@tanstack/react-start 系を exclude に書かない。
-        // @storybook/tanstack-react の preset が、それらの import をモックへ差し替え、自分で exclude にも足す
-        // (docs/guides/testing/configuration.md「project に `optimizeDeps` を書く理由」)
-      },
+      // optimizeDeps は書かない。足すときの判断は
+      // docs/guides/testing/configuration.md「ブラウザと story の project に事前バンドルする依存を足す」
       test: {
         name: `storybook-${variant}`,
         exclude: compiler ? [] : excludeStoriesOutside(storybookMain.stories, NO_COMPILER_DIR),

@@ -9,7 +9,8 @@ const config: StorybookConfig = {
   addons: ["@storybook/addon-a11y", "@storybook/addon-themes", "@storybook/addon-vitest"],
   // tanstackStart() と標準の Vite builder が衝突する (storybookjs/storybook#33747)。framework と telemetry の理由は
   // docs/guides/storybook.md「framework を TanStack 専用にし、telemetry を切る理由」
-  framework: "@storybook/tanstack-react",
+  // strictMode は story をアプリと同じく StrictMode の下で描く (ADR-0039)
+  framework: { name: "@storybook/tanstack-react", options: { strictMode: true } },
   core: { disableTelemetry: true },
   // builder-vite は vite.config.ts の server を丸ごと差し替えるので、forwardConsole をここで戻す。
   // addon-vitest もこの config を story のテストに重ねるので、Vitest が出す console と重ならないよう
