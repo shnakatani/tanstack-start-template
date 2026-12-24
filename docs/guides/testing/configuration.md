@@ -124,10 +124,10 @@
 StrictMode で包む口と効く範囲は次のとおり (ADR-0039)。
 
 - ブラウザテストは `src/test/browser/browser-setup.tsx` の `configure({ reactStrictMode: true })` が、`render` と `renderHook` の全部に効かせる。テストごとに `<StrictMode>` で包み直さない
-- story は `.storybook/preview.tsx` の decorator が包む。decorators の最後に置き、preview の他の decorator を内側に入れる。addon と framework が足す decorator は preview の decorator の外側に来るので、StrictMode の外になる (router の decorator は除く)。`.storybook/main.ts` の `framework.options.strictMode` では代えない。vitest 経由の story に届かない (ADR-0039)
-- mount 直後の effect の付け直し (setup → cleanup → setup) が起きるのはブラウザテストだけで、story では起きない。`configure` は StrictMode を root に置き、decorator は story の部品の中に置くため。cleanup の欠けは story では見つからない (ADR-0039)
+- story は `.storybook/main.ts` の `framework.options.strictMode` が、Storybook の画面と vitest 経由の story の両方で包む。addon と framework の decorator も内側に入る。preview の decorator では代えない。root から包めない (ADR-0039)
+- どちらの口も StrictMode を root に置くので、mount 直後の effect の付け直し (setup → cleanup → setup) も起き、cleanup の欠けは story でもブラウザテストでも見つかる (ADR-0039)
 - 部品のテストで、描画中に起こす副作用 (warn、通知、外への書き込み) の回数が StrictMode で 2 回になったら、期待値を 2 に合わせず、副作用をイベントハンドラへ、置けるハンドラが無ければ effect へ移す。純粋な計算は 2 回呼ばれても結果が変わらないので、呼び出しの回数で確かめない ([React docs「Keeping Components Pure」][] の「Detecting impure calculations with StrictMode」と「Where you can cause side effects」)
-- ブラウザテストで StrictMode が効いていることは `src/test/browser/strict-mode.test.tsx` が確かめる
+- ブラウザテストで StrictMode が効いていることは `src/test/browser/strict-mode.test.tsx` が確かめる。vitest 経由の story で効いていることを見張るテストは無いので、addon-vitest を上げたときに確かめる (`docs/guides/dependencies-and-toolchain.md`「依存を上げたときに見直すもの」)
 
 ### テストの並列数を既定に任せる
 
@@ -255,12 +255,12 @@ issue の状態ではなく症状で判定するのは、この 2 つのよう�
 
 `browser` の `optimizeDeps.exclude` に Start のパッケージ (`@tanstack/react-start`、`@tanstack/react-start-server`、`@tanstack/start-server-core`) を置くのは、`tanstackStart()` の無いテストでは、それらが import する `#tanstack-*-entry` の仮想モジュールを解決できないためである。
 
-story の project の `optimizeDeps` は、次の 2 点で `browser` と違う。理由の欄は、各パッケージの 10.6.0 の `dist` を 2026-09-30 に読んだ結果である。
+story の project には `optimizeDeps` を書かない。理由は次のとおりで、`exclude` の理由は各パッケージの 10.6.0 の `dist` を 2026-09-30 に、`include` の理由は 11.0.7 のソースを 2026-12-24 に読んだ結果である。
 
-| 設定      | 中身                                                 | 理由                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| --------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `include` | 静的な走査で見つからない依存 (`axe-core`) だけを持つ | `@storybook/builder-vite` は story と preview annotation を `optimizeDeps.entries` に積むので ([storybookjs/storybook#33875][])、story から静的に辿れる依存は走査で見つかる。`axe-core` は `@storybook/addon-a11y` の preview が使う `run` が `import("axe-core")` で読むので、静的な走査に出ない                                                                                                                                                                                                            |
-| `exclude` | Start のパッケージを書かない                         | `@storybook/tanstack-react` の preset (`viteFinal`) の `moduleInterceptionPlugin` が、`@tanstack/react-start`、`@tanstack/react-start/server`、`@tanstack/react-start-server`、`@tanstack/start-server-core` への import を `resolveId` でモック (`export-mocks/start.js`) へ差し替え、同じ 4 つを自分の `optimizeDeps.exclude` にも入れる。`storybookTest()` はこの `viteFinal` を通るので (`@storybook/addon-vitest` の vitest-plugin が `presets.apply("viteFinal", ...)` を呼ぶ)、実パッケージへ届かない |
+| 設定      | 中身                         | 理由                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| --------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `include` | 書かない                     | `@storybook/builder-vite` は story と preview annotation を `optimizeDeps.entries` に積むので ([storybookjs/storybook#33875][])、story から静的に辿れる依存は走査で見つかる。`import()` で読まれる `axe-core` は、`@storybook/addon-a11y` の preset が `optimizeViteDeps` で足す ([storybookjs/storybook#37950][])                                                                                                                                                                                           |
+| `exclude` | Start のパッケージを書かない | `@storybook/tanstack-react` の preset (`viteFinal`) の `moduleInterceptionPlugin` が、`@tanstack/react-start`、`@tanstack/react-start/server`、`@tanstack/react-start-server`、`@tanstack/start-server-core` への import を `resolveId` でモック (`export-mocks/start.js`) へ差し替え、同じ 4 つを自分の `optimizeDeps.exclude` にも入れる。`storybookTest()` はこの `viteFinal` を通るので (`@storybook/addon-vitest` の vitest-plugin が `presets.apply("viteFinal", ...)` を呼ぶ)、実パッケージへ届かない |
 
 ### story の project の `cacheDir` を分ける理由
 
@@ -310,6 +310,7 @@ story の project の `optimizeDeps` は、次の 2 点で `browser` と違う�
 [Vitest の `resolveProjects.ts`]: https://github.com/vitest-dev/vitest/blob/v5.0.5/packages/vitest/src/node/projects/resolveProjects.ts
 [Vitest docs「maxWorkers」]: https://github.com/vitest-dev/vitest/blob/v5.0.5/docs/config/maxworkers.md
 [storybookjs/storybook#33875]: https://github.com/storybookjs/storybook/pull/33875
+[storybookjs/storybook#37950]: https://github.com/storybookjs/storybook/pull/37950
 [React docs「Keeping Components Pure」]: https://react.dev/learn/keeping-components-pure
 [React docs「Debugging and Troubleshooting」]: https://react.dev/learn/react-compiler/debugging
 [React docs「Compiling Libraries」]: https://react.dev/reference/react-compiler/compiling-libraries
