@@ -168,9 +168,8 @@ todos.json
 *storybook.log
 storybook-static
 
-# Vitest・Nitro・Claude Code・superpowers が出すファイル
+# Vitest・Nitro・Claude Code が出すファイル
 .vitest/
 .data
 .claude/worktrees/
 .claude/settings.local.json
-.superpowers/
