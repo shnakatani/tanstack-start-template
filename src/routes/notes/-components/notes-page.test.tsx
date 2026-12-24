@@ -32,7 +32,7 @@ import { createTestQueryClient } from "@/test/app/query-client";
 import { expectAbsent, expectRemoved } from "@/test/assert/absent";
 import { expectAnnouncements, readAnnouncements } from "@/test/assert/live-announcer";
 import { expectText, type Screen } from "@/test/assert/screen-assertions";
-import { enableAnimations } from "@/test/browser/animations";
+import { enableAnimations, stretchExitAnimation } from "@/test/browser/animations";
 import { parkMouse } from "@/test/browser/park-mouse";
 
 // 差し替え先は src/features/notes/__mocks__/functions.ts
@@ -552,6 +552,7 @@ describe("NotesPage", () => {
     // このテストだけ Base UI の animation を戻す (docs/guides/testing/user-interactions.md「animation を戻すテストを書く」)。無効のままだと 2 発目が
     // unmount 後に届き、guard を外しても通ってしまう
     enableAnimations();
+    stretchExitAnimation();
     vi.mocked(listNotes).mockResolvedValue([NOTE]);
     const remove = deferMock(removeNote);
     const queryClient = createTestQueryClient();
