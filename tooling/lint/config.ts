@@ -271,10 +271,13 @@ export const lintConfig = {
     "tanstack-query/prefer-query-options": "error",
     // no-void-query-fn は登録しない。型情報が要り、oxlint の JS plugin では常に無診断になる (ADR-0007)
 
-    // -- tanstack-router: @tanstack/eslint-plugin-router の recommended (ADR-0007) --
+    // -- tanstack-router: @tanstack/eslint-plugin-router の react-recommended (ADR-0007) --
     "tanstack-router/route-param-names": "error",
     // 上流は warn (ADR-0007)
     "tanstack-router/create-route-property-order": "error",
+    // 上流は warn (ADR-0007)
+    "tanstack-router/no-unselected-router-state": "error",
+    // prefer-structural-sharing は登録しない。型情報が要り、oxlint の JS plugin では常に無診断になる (ADR-0007)
 
     // -- vitest: @vitest/eslint-plugin の recommended (ADR-0007) --
     // 既定を置換する。expect* が既定の 2 つと helper を覆い、assert* には広げない

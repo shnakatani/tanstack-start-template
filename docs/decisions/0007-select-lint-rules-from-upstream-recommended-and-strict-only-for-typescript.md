@@ -1,7 +1,7 @@
 # ADR-0007: ルールの選定は上流 recommended を基準にし、typescript だけ strict を基準にする
 
 - Status: Accepted
-- Date: 2026-10-10
+- Date: 2026-12-24
 - 関連: ADR-0014 (React Compiler の診断ルールの扱い)、ADR-0023 (色の統制に足す `@shadcn/lint`)、ADR-0008 (テスト専用コードの import 境界)
 
 ## Context
@@ -31,7 +31,7 @@ oxlint のカテゴリ (`correctness` / `perf` / `pedantic` / `style` / `restric
 | `vitest`          | `@vitest/eslint-plugin` の `recommended`                                                                                                   |
 | `jsx-a11y`        | eslint-plugin-jsx-a11y の `recommended`                                                                                                    |
 | `tanstack-query`  | `@tanstack/eslint-plugin-query` の `recommended`。strict から `prefer-query-options` だけを足す。型情報が要る `no-void-query-fn` は除く    |
-| `tanstack-router` | `@tanstack/eslint-plugin-router` の `recommended`                                                                                          |
+| `tanstack-router` | `@tanstack/eslint-plugin-router` の `react-recommended`。型情報が要る `prefer-structural-sharing` は除く                                   |
 | `unicorn`         | 選定しない。`correctness` と `perf` に入る分だけ使う                                                                                       |
 | `oxc`             | 上流に対応する設定がない。`correctness` と `perf` で拾う                                                                                   |
 
@@ -144,7 +144,7 @@ recommended に無くても、規約や他の決定を機械で守るために�
 - 名指ししたルールは `rules` に並ぶため、上流 recommended の改訂には自動追随しない。追随の手順は `docs/guides/lint/configuration.md`「上流 recommended の改訂に追随する」にある
 - 名指ししたルールが oxlint 側で改名・廃止されると `vp lint` が設定のパースで落ちる (`Rule 'react-compiler' not found in plugin 'react'`)。取りこぼしは起きないが、更新の PR は lint が動かない状態から始まる
 - 有効カテゴリは `scripts/checks/integrity/lint-config.test.ts` が解決後設定の値で押さえる。カテゴリで有効になったルールは `rules` に名指ししないので、書いたルールとの突き合わせでは脱落を拾えない
-- TanStack の 2 plugin は JS plugin で載せる。oxlint にネイティブの実装は無く、ネイティブ化を求めた oxc-project/oxc#11648 は discussion へ移され、実装は入っていない (2026-09-26 に oxc の issue と PR を検索)。JS plugin は型情報を受け取れないので、型情報を使う `no-void-query-fn` は入れず、`no-rest-destructuring` は型情報を使うケースを見逃す
+- TanStack の 2 plugin は JS plugin で載せる。oxlint にネイティブの実装は無く、ネイティブ化を求めた oxc-project/oxc#11648 は discussion へ移され、実装は入っていない (2026-09-26 に oxc の issue と PR を検索)。JS plugin は型情報を受け取れないので、型情報を使う `no-void-query-fn` と `prefer-structural-sharing` は入れず、`no-rest-destructuring` は型情報を使うケースを見逃す
 - 2026-09-26 に `@tanstack/eslint-plugin-query` 5.103.2 のルールの実装と probe で確かめた範囲では、`prefer-query-options` は `QueryClient` のメソッド呼び出しを、client の出どころを同じファイルの `useQueryClient()` か `new QueryClient()` まで辿れたときだけ検査した。引数や router の context で受け取った client の呼び出しと、定数で渡した `queryKey` は検査されなかった
 - 上流が warn にしているルールは error で入れる。`vp check` は警告では落ちない
 
@@ -161,6 +161,7 @@ recommended に無くても、規約や他の決定を機械で守るために�
 - `@tanstack/eslint-plugin-query` のルールと設定: https://tanstack.com/query/latest/docs/eslint/eslint-plugin-query
 - `prefer-query-options`: https://tanstack.com/query/latest/docs/eslint/prefer-query-options
 - `@tanstack/eslint-plugin-router`: https://tanstack.com/router/latest/docs/eslint/eslint-plugin-router
+- `prefer-structural-sharing` (型情報が要ること): https://tanstack.com/router/latest/docs/eslint/prefer-structural-sharing
 - oxlint の JS plugin が型情報を扱えないこと: https://oxc.rs/docs/guide/usage/linter/js-plugins
 - oxlint の JS plugin での TanStack Query の適合テスト: https://github.com/oxc-project/oxc/pull/26698
 - oxlint へ `@tanstack/eslint-plugin-query` のネイティブ化を求めた issue: https://github.com/oxc-project/oxc/issues/11648

@@ -6,10 +6,9 @@ import { APP_NAME } from "@/lib/app-name";
 import { pageRouteOptions } from "@/lib/page-title";
 
 // ホームのページ名はアプリ名。title はアプリ名を重ねず、アプリ名だけになる (pageTitle)
-const pageOptions = pageRouteOptions(APP_NAME);
 
 export const Route = createFileRoute("/")({
-  ...pageOptions,
+  ...pageRouteOptions(APP_NAME),
   component: IndexPage,
 });
 

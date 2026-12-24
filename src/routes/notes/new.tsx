@@ -10,10 +10,9 @@ import { NOTE_CREATE_DIALOG_TITLE, NOTE_DIALOG_RETURN_TO } from "./-lib/notes-pa
 
 // pageName はダイアログの名前で、title のページ名になる。routeDialog はダイアログの route の印で、閉じる遷移で
 // ダイアログの退場を見せる (ADR-0035、ADR-0041)
-const pageOptions = dialogRouteOptions(NOTE_CREATE_DIALOG_TITLE);
 
 export const Route = createFileRoute("/notes/new")({
-  ...pageOptions,
+  ...dialogRouteOptions(NOTE_CREATE_DIALOG_TITLE),
   // loader は無く、待つのは component の chunk だけ。無いと、chunk の読み込み中は router の既定の表示が一覧の下
   // (`<Outlet />` の位置) に出て、失敗は一覧の route のエラーの部品が一覧ごと置き換える
   pendingComponent: CreatePending,

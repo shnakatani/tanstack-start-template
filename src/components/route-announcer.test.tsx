@@ -67,16 +67,14 @@ function createAnnouncedRouter(
     path: "/a",
     component: () => <h1>A</h1>,
   });
-  const bOptions = pageRouteOptions("B");
   const b = createRoute({
-    ...bOptions,
+    ...pageRouteOptions("B"),
     getParentRoute: () => rootRoute,
     path: "/b",
     component: () => <h1>B</h1>,
   });
-  const errOptions = pageRouteOptions("Err");
   const err = createRoute({
-    ...errOptions,
+    ...pageRouteOptions("Err"),
     getParentRoute: () => rootRoute,
     path: "/err",
     loader: () => {
@@ -86,9 +84,8 @@ function createAnnouncedRouter(
     errorComponent: PageRouteError,
   });
   // 描画中に throw する。head() は描画より前に走り終えるので、title に「エラー: 」は付かない
-  const throwsOptions = pageRouteOptions("Throws");
   const throws = createRoute({
-    ...throwsOptions,
+    ...pageRouteOptions("Throws"),
     getParentRoute: () => rootRoute,
     path: "/throws",
     component: () => {
@@ -101,9 +98,8 @@ function createAnnouncedRouter(
   // success のままで title に「エラー: 」は付かない。reject の文言は module の取得の失敗の形
   // (Failed to fetch dynamically imported module など) で始めない。始めると lazyRouteComponent が
   // テストのページを読み込み直す
-  const chunkFailsOptions = pageRouteOptions("ChunkFails");
   const chunkFails = createRoute({
-    ...chunkFailsOptions,
+    ...pageRouteOptions("ChunkFails"),
     getParentRoute: () => rootRoute,
     path: "/chunk-fails",
     component: lazyRouteComponent(() => Promise.reject(new Error("chunk"))),
@@ -120,9 +116,8 @@ function createAnnouncedRouter(
   });
   // 自分の notFoundComponent を持つ子 route が境界になる。/gone の head は自分のページ名で title を組むので、
   // 判定を通らなければ「Gone — アプリ名」になる
-  const goneOptions = pageRouteOptions("Gone");
   const gone = createRoute({
-    ...goneOptions,
+    ...pageRouteOptions("Gone"),
     getParentRoute: () => rootRoute,
     path: "/gone",
     loader: () => {
@@ -132,9 +127,8 @@ function createAnnouncedRouter(
     notFoundComponent: () => <h1>項目が見つかりません</h1>,
   });
   // Base UI のモーダルのダイアログと同じく、開いている間ダイアログの外側を aria-hidden で隠す
-  const hiddenBehindDialogOptions = pageRouteOptions("外を隠すダイアログ");
   const hiddenBehindDialog = createRoute({
-    ...hiddenBehindDialogOptions,
+    ...pageRouteOptions("外を隠すダイアログ"),
     getParentRoute: () => rootRoute,
     path: "/hidden-behind-dialog",
     component: () => (
@@ -150,9 +144,8 @@ function createAnnouncedRouter(
     ),
   });
   // 外側を隠さず、aria-modal だけでモーダルを表すダイアログ
-  const ariaModalDialogOptions = pageRouteOptions("aria-modal のダイアログ");
   const ariaModalDialog = createRoute({
-    ...ariaModalDialogOptions,
+    ...pageRouteOptions("aria-modal のダイアログ"),
     getParentRoute: () => rootRoute,
     path: "/aria-modal-dialog",
     component: () => (
